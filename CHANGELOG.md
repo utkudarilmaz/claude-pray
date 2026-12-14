@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `dist/` directory is now committed to repository for direct plugin installation without requiring build step
 
+### Fixed
+
+- Prayer times cache now persists between statusline renders. The old in-memory cache was lost because each render is a new process, so the Aladhan API was called on every render. Timings are now stored in `~/.claude/claude-pray-cache.json` and refreshed after 30 minutes or when city, country, or method changes. Failed API calls are not cached
+
 ## [0.1.0] - 2026-02-06
 
 ### Added

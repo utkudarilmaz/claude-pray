@@ -24,6 +24,8 @@ claude-pray/
 │   ├── stdin.ts              # Parse JSON from Claude Code via stdin
 │   ├── config.ts             # Read settings from ~/.claude/claude-pray.json
 │   ├── prayer-times.ts       # Fetch and calculate prayer times
+│   ├── cache.ts              # Read and write the prayer times cache file
+│   ├── validation.ts         # Safe JSON parsing and schema validators
 │   ├── types.ts              # TypeScript interfaces and constants
 │   └── render/
 │       ├── index.ts          # Main render coordinator
@@ -31,6 +33,8 @@ claude-pray/
 │       └── colors.ts         # ANSI color helpers
 ├── tests/
 │   ├── prayer-times.test.ts  # Prayer calculation tests
+│   ├── cache.test.ts         # Cache file read, write, and TTL tests
+│   ├── validation.test.ts    # Validator tests
 │   └── render.test.ts        # Render output tests
 ├── dist/                     # Compiled JavaScript (committed for plugin installation)
 ├── package.json              # Dependencies and scripts
@@ -51,7 +55,7 @@ stdin (JSON) → Config Loading → Prayer API → Next Prayer Calculation → R
 
 1. **stdin.ts**: Reads JSON input from Claude Code (contains cwd, git info, etc.)
 2. **config.ts**: Loads `~/.claude/claude-pray.json` for plugin configuration
-3. **prayer-times.ts**: Fetches daily prayer times from Aladhan API (with in-memory cache)
+3. **prayer-times.ts**: Fetches daily prayer times from Aladhan API, cached in `~/.claude/claude-pray-cache.json` by `cache.ts`
 4. **render/index.ts**: Coordinates rendering based on config and prayer data
 5. **render/prayer-line.ts**: Formats output with ANSI colors
 6. **index.ts**: Writes final output to stdout
@@ -95,7 +99,7 @@ The statusline command configuration remains in `settings.json` while prayer-spe
 **Logic in `prayer-times.ts`:**
 
 1. **Fetch**: Calls Aladhan API with city, country, and method parameters
-2. **Cache**: Stores timings in memory for the current day (keyed by city:country:method)
+2. **Cache**: Stores timings in `~/.claude/claude-pray-cache.json` as `{ key, fetchedAt, timings }`, where `key` is `city:country:method` and `fetchedAt` is epoch ms. Each render is a new process, so the cache must live in a file. The API is called only when the file is missing, invalid, for another key, or older than `CACHE_TTL_MS` (30 minutes). The file is written to a temp file and renamed, with mode 0600, and holds only Fajr, Sunrise, Dhuhr, Asr, Maghrib, and Isha with valid HH:MM values. Failed API calls are not cached
 3. **Calculate Next Prayer**:
    - Iterates through [Fajr, Dhuhr, Asr, Maghrib, Isha]
    - Finds first prayer with time > current time
@@ -310,8 +314,9 @@ The plugin intentionally has zero runtime dependencies to:
 
 ## Important Notes
 
-- **Cache Strategy**: Prayer times are cached in memory per day to reduce API calls
+- **Cache Strategy**: Prayer times are cached in `~/.claude/claude-pray-cache.json` for 30 minutes, not per calendar day
 - **Cache Key**: `city:country:method` ensures different locations don't conflict
+- **Cache Validation**: `isValidPrayerTimingsCache` in `validation.ts` checks the file; an invalid file is ignored and refetched
 - **Time Zones**: API automatically handles time zones based on city/country
 - **Silent Failures**: Network errors or API failures result in "unavailable" message
 - **No Sunrise**: Sunrise is fetched but not displayed (only 5 daily prayers shown)
@@ -346,6 +351,7 @@ This allows users to combine multiple statusline plugins or choose their preferr
 - Check `~/.claude/claude-pray.json` for `enabled: true`
 - Verify statusline command in `~/.claude/settings.json` points to correct dist path
 - Test API manually: `curl -sL "https://api.aladhan.com/v1/timingsByCity?city=YourCity&country=YourCountry&method=2"`
+- Force a fresh fetch: `rm ~/.claude/claude-pray-cache.json`
 
 **Issue**: Build errors
 - Ensure TypeScript 5+ is installed: `npm install`

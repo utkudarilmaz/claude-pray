@@ -5,18 +5,17 @@ import type {
   PrayerTimings,
   PRAYER_NAMES,
 } from './types.js';
+import { DEFAULT_CACHE_PATH, readCachedTimings, writeCachedTimings } from './cache.js';
 import { safeJsonParse, isValidAladhanResponse, isValidTimeFormat } from './validation.js';
 
 const API_BASE = 'https://api.aladhan.com/v1/timingsByCity';
 
-// In-memory cache for prayer times
-let cachedTimings: PrayerTimings | null = null;
-let cacheDate: string | null = null;
-let cacheKey: string | null = null;
+const CACHED_TIMINGS = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
-function getTodayDateString(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+function pickCachedTimings(timings: PrayerTimings): PrayerTimings {
+  return Object.fromEntries(
+    CACHED_TIMINGS.filter(name => isValidTimeFormat(timings[name])).map(name => [name, timings[name]])
+  ) as PrayerTimings;
 }
 
 function getCacheKey(config: ClaudePrayConfig): string {
@@ -24,14 +23,14 @@ function getCacheKey(config: ClaudePrayConfig): string {
 }
 
 export async function fetchPrayerTimes(
-  config: ClaudePrayConfig
+  config: ClaudePrayConfig,
+  cachePath: string = DEFAULT_CACHE_PATH
 ): Promise<PrayerTimings | null> {
-  const today = getTodayDateString();
   const key = getCacheKey(config);
+  const cached = await readCachedTimings(key, cachePath);
 
-  // Return cached data if valid
-  if (cachedTimings && cacheDate === today && cacheKey === key) {
-    return cachedTimings;
+  if (cached) {
+    return cached;
   }
 
   try {
@@ -56,12 +55,11 @@ export async function fetchPrayerTimes(
       return null;
     }
 
-    // Update cache
-    cachedTimings = data.data.timings;
-    cacheDate = today;
-    cacheKey = key;
+    const timings = pickCachedTimings(data.data.timings);
 
-    return cachedTimings;
+    await writeCachedTimings(key, timings, cachePath);
+
+    return timings;
   } catch {
     return null;
   }

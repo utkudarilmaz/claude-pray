@@ -10,6 +10,8 @@ Uses Node.js native test runner (`node:test`) with no external dependencies.
 
 - `prayer-times.test.ts` - Tests for prayer time calculation logic
 - `render.test.ts` - Tests for render output formatting
+- `cache.test.ts` - Tests for the cache file: read, write, TTL, and when the API is called
+- `validation.test.ts` - Tests for JSON parsing and schema validators
 
 ## Running Tests
 
