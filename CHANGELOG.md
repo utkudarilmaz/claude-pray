@@ -7,12 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-15
+
+### Added
+
+- Setup wizard detects an existing claude-hud statusline and asks whether to show both plugins, replace claude-hud, or keep claude-hud and only save the prayer settings
+- Input validation for stdin, config file, and API responses, with protection against prototype pollution and a timeout on API requests
+- Preview screenshot in README
+- MIT License
+
 ### Changed
 
 - `dist/` directory is now committed to repository for direct plugin installation without requiring build step
+- Settings are now read from `~/.claude/claude-pray.json` instead of `~/.claude/settings.json`, because Claude Code rejects unknown fields in `settings.json`
+- Prayers within 15 minutes now show the time remaining in green (e.g., "in 12m") instead of "NOW"
 
 ### Fixed
 
+- Setup command now registers and shows in the slash command menu. Commands are found from the `commands/` folder, the setup file name is lowercase, and the command declares its allowed tools
+- Setup API check now follows Aladhan API redirects
+- Statusline command now uses the correct plugin cache path (`claude-pray/claude-pray/*/`)
+- Setup now chains claude-pray with an existing statusline command instead of overwriting it
 - Prayer times cache now persists between statusline renders. The old in-memory cache was lost because each render is a new process, so the Aladhan API was called on every render. Timings are now stored in `~/.claude/claude-pray-cache.json` and refreshed after 30 minutes or when city, country, or method changes. Failed API calls are not cached
 
 ## [0.1.0] - 2026-02-06
