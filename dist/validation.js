@@ -164,6 +164,24 @@ export function isValidPrayerTimings(obj) {
     return requiredPrayers.every(prayer => isValidTimeFormat(timings[prayer]));
 }
 /**
+ * Validates the prayer timings cache file
+ * - Must have a string key
+ * - Must have a finite fetchedAt timestamp
+ * - Timings must match PrayerTimings schema
+ *
+ * @param obj - Object to validate
+ * @returns true if object matches PrayerTimingsCache schema
+ */
+export function isValidPrayerTimingsCache(obj) {
+    if (typeof obj !== 'object' || obj === null) {
+        return false;
+    }
+    const cache = obj;
+    return (typeof cache.key === 'string' &&
+        Number.isFinite(cache.fetchedAt) &&
+        isValidPrayerTimings(cache.timings));
+}
+/**
  * Validates Aladhan API response structure
  * - Must have code: 200
  * - Must have data.timings object

@@ -10,7 +10,12 @@
  * Zero dependencies - uses only native JS/TS features
  */
 
-import type { ClaudePrayConfig, PrayerTimings, AladhanResponse } from './types.js';
+import type {
+  ClaudePrayConfig,
+  PrayerTimings,
+  PrayerTimingsCache,
+  AladhanResponse,
+} from './types.js';
 
 // Dangerous keys that can pollute Object.prototype
 const DANGEROUS_KEYS = ['__proto__', 'constructor', 'prototype'];
@@ -198,6 +203,29 @@ export function isValidPrayerTimings(obj: unknown): obj is PrayerTimings {
   // Validate each time format
   return requiredPrayers.every(prayer =>
     isValidTimeFormat(timings[prayer])
+  );
+}
+
+/**
+ * Validates the prayer timings cache file
+ * - Must have a string key
+ * - Must have a finite fetchedAt timestamp
+ * - Timings must match PrayerTimings schema
+ *
+ * @param obj - Object to validate
+ * @returns true if object matches PrayerTimingsCache schema
+ */
+export function isValidPrayerTimingsCache(obj: unknown): obj is PrayerTimingsCache {
+  if (typeof obj !== 'object' || obj === null) {
+    return false;
+  }
+
+  const cache = obj as Record<string, unknown>;
+
+  return (
+    typeof cache.key === 'string' &&
+    Number.isFinite(cache.fetchedAt) &&
+    isValidPrayerTimings(cache.timings)
   );
 }
 

@@ -9,7 +9,7 @@
  *
  * Zero dependencies - uses only native JS/TS features
  */
-import type { ClaudePrayConfig, PrayerTimings, AladhanResponse } from './types.js';
+import type { ClaudePrayConfig, PrayerTimings, PrayerTimingsCache, AladhanResponse } from './types.js';
 /**
  * Safely parses JSON string with prototype pollution protection
  * and optional schema validation.
@@ -67,6 +67,16 @@ export declare function isValidConfig(obj: unknown): obj is ClaudePrayConfig;
  * @returns true if object matches PrayerTimings schema
  */
 export declare function isValidPrayerTimings(obj: unknown): obj is PrayerTimings;
+/**
+ * Validates the prayer timings cache file
+ * - Must have a string key
+ * - Must have a finite fetchedAt timestamp
+ * - Timings must match PrayerTimings schema
+ *
+ * @param obj - Object to validate
+ * @returns true if object matches PrayerTimingsCache schema
+ */
+export declare function isValidPrayerTimingsCache(obj: unknown): obj is PrayerTimingsCache;
 /**
  * Validates Aladhan API response structure
  * - Must have code: 200

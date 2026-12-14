@@ -16,7 +16,7 @@ Islamic prayer times statusline plugin for Claude Code.
 - Highlights imminent prayers (within 15 minutes) with green color
 - After Isha, shows time until tomorrow's Fajr
 - Zero runtime dependencies (uses native Node.js fetch)
-- In-memory caching to minimize API calls
+- Caches prayer times in `~/.claude/claude-pray-cache.json` and calls the API at most once every 30 minutes
 
 ## Requirements
 
@@ -169,6 +169,8 @@ src/
 ├── stdin.ts              # Parse Claude Code JSON input
 ├── config.ts             # Read ~/.claude/claude-pray.json
 ├── prayer-times.ts       # Fetch and calculate prayer times
+├── cache.ts              # Prayer times cache file
+├── validation.ts         # Input validation
 ├── types.ts              # TypeScript interfaces
 └── render/
     ├── index.ts          # Main render coordinator
@@ -197,7 +199,8 @@ Expected output: `☪ Asr in 1h 23m` (or setup prompt if not configured)
    ```bash
    curl -sL "https://api.aladhan.com/v1/timingsByCity?city=YourCity&country=YourCountry&method=2"
    ```
-5. Restart Claude Code to reload the statusline
+5. Delete the cache to force a fresh fetch: `rm ~/.claude/claude-pray-cache.json`
+6. Restart Claude Code to reload the statusline
 
 **Build errors?**
 - Ensure Node.js 18+ is installed: `node --version`

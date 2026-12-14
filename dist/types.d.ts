@@ -13,6 +13,11 @@ export interface PrayerTimings {
     Isha: string;
     [key: string]: string;
 }
+export interface PrayerTimingsCache {
+    key: string;
+    fetchedAt: number;
+    timings: PrayerTimings;
+}
 export interface AladhanResponse {
     code: number;
     status: string;

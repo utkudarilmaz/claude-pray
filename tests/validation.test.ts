@@ -21,6 +21,7 @@ const {
   isValidTimeFormat,
   isValidConfig,
   isValidPrayerTimings,
+  isValidPrayerTimingsCache,
   isValidAladhanResponse,
   isValidStdinInput,
 } = await import('../dist/validation.js');
@@ -277,6 +278,52 @@ describe('PrayerTimings Schema Validation', () => {
   it('should reject non-object inputs', () => {
     assert.strictEqual(isValidPrayerTimings(null), false);
     assert.strictEqual(isValidPrayerTimings('timings'), false);
+  });
+});
+
+describe('PrayerTimingsCache Schema Validation', () => {
+  const timings = {
+    Fajr: '05:30',
+    Dhuhr: '12:30',
+    Asr: '15:45',
+    Maghrib: '18:15',
+    Isha: '19:45',
+  };
+
+  it('should accept a valid cache entry', () => {
+    const validCache = { key: 'Dubai:UAE:4', fetchedAt: 1700000000000, timings };
+
+    assert.strictEqual(isValidPrayerTimingsCache(validCache), true);
+  });
+
+  it('should reject a missing or non-string key', () => {
+    assert.strictEqual(isValidPrayerTimingsCache({ fetchedAt: 1700000000000, timings }), false);
+    assert.strictEqual(isValidPrayerTimingsCache({ key: 4, fetchedAt: 1700000000000, timings }), false);
+  });
+
+  it('should reject a missing or non-finite fetchedAt', () => {
+    const key = 'Dubai:UAE:4';
+
+    assert.strictEqual(isValidPrayerTimingsCache({ key, timings }), false);
+    assert.strictEqual(isValidPrayerTimingsCache({ key, fetchedAt: '1700000000000', timings }), false);
+    assert.strictEqual(isValidPrayerTimingsCache({ key, fetchedAt: NaN, timings }), false);
+    assert.strictEqual(isValidPrayerTimingsCache({ key, fetchedAt: Infinity, timings }), false);
+    assert.strictEqual(isValidPrayerTimingsCache({ key, fetchedAt: null, timings }), false);
+  });
+
+  it('should reject missing or invalid timings', () => {
+    const key = 'Dubai:UAE:4';
+    const fetchedAt = 1700000000000;
+
+    assert.strictEqual(isValidPrayerTimingsCache({ key, fetchedAt }), false);
+    assert.strictEqual(isValidPrayerTimingsCache({ key, fetchedAt, timings: null }), false);
+    assert.strictEqual(isValidPrayerTimingsCache({ key, fetchedAt, timings: { ...timings, Isha: '7pm' } }), false);
+  });
+
+  it('should reject non-object inputs', () => {
+    assert.strictEqual(isValidPrayerTimingsCache(null), false);
+    assert.strictEqual(isValidPrayerTimingsCache('cache'), false);
+    assert.strictEqual(isValidPrayerTimingsCache(42), false);
   });
 });
 
